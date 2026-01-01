@@ -258,10 +258,10 @@
       const fallbackAttr = customCover ? '' : ` onerror="this.src='https://i.ytimg.com/vi/${videoId}/hqdefault.jpg'"`;
       const playIcon = getPlayIcon(iconStyle, iconColor);
 
-      const embedCode = `<div class="yt-privacy-embed" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;cursor:pointer;" onclick="this.innerHTML='<iframe width=\'100%\' height=\'100%\' src=\'https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1\' title=\'YouTube video player\' frameborder=\'0\' allow=\'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\' referrerpolicy=\'strict-origin-when-cross-origin\' allowfullscreen style=\'position:absolute;top:0;left:0;\'></iframe>'">
-  <img src="${coverImage}" alt="Video thumbnail" style="width:100%;height:100%;object-fit:cover;"${fallbackAttr}>
+      const embedCode = `<a class="yt-privacy-embed" href="https://www.youtube.com/watch?v=${videoId}" style="display:block;position:relative;width:100%;aspect-ratio:16/9;background:#000;" onclick="event.preventDefault();this.outerHTML='<iframe width=\\'100%\\' height=\\'100%\\' src=\\'https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1\\' title=\\'YouTube video player\\' frameborder=\\'0\\' allow=\\'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\\' referrerpolicy=\\'strict-origin-when-cross-origin\\' allowfullscreen style=\\'aspect-ratio:16/9;\\'></iframe>'">
+  <img src="${coverImage}" alt="Video thumbnail" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;"${fallbackAttr}>
   ${playIcon}
-</div>`;
+</a>`;
 
       document.getElementById('embed-code').value = embedCode;
       document.getElementById('preview').innerHTML = embedCode;
