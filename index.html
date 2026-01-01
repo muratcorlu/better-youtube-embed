@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>YouTube Privacy Embedder</title>
+  <title>Better YouTube Embed - Privacy-First YouTube Embed Generator</title>
   <style>
     * {
       box-sizing: border-box;
@@ -91,11 +91,74 @@
       color: #cc0000;
       margin-top: 0.5rem;
     }
+    details.optional-settings {
+      margin-top: 1.5rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      background: white;
+    }
+    details.optional-settings summary {
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      font-weight: 500;
+      color: #666;
+      user-select: none;
+    }
+    details.optional-settings summary:hover {
+      background: #fafafa;
+    }
+    details.optional-settings[open] summary {
+      border-bottom: 1px solid #ddd;
+    }
+    details.optional-settings .details-content {
+      padding: 1rem;
+    }
+    .icon-options {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-end;
+    }
+    .icon-option {
+      width: 80px;
+      height: 56px;
+      border: 2px solid #ddd;
+      border-radius: 4px;
+      background: #222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .icon-option:hover {
+      border-color: #aaa;
+    }
+    .icon-option.selected {
+      border-color: #ff0000;
+      border-width: 3px;
+    }
+    .icon-option svg {
+      width: 40px;
+      height: auto;
+    }
+    input[type="color"] {
+      width: 56px;
+      height: 56px;
+      padding: 4px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      cursor: pointer;
+      background: white;
+    }
+    small {
+      color: #888;
+      font-size: 0.8rem;
+    }
   </style>
 </head>
 <body>
-  <h1>YouTube Privacy Embedder</h1>
-  <p class="subtitle">Generate privacy-friendly YouTube embed code with lazy-loading thumbnail</p>
+  <h1>Better YouTube Embed</h1>
+  <p class="subtitle">Privacy-first YouTube embed generator with lazy-loading thumbnail and custom play button</p>
 
   <div class="form-group">
     <label for="url">YouTube Video URL</label>
@@ -103,7 +166,36 @@
     <p class="error" id="error" style="display: none;"></p>
   </div>
 
-  <button onclick="generateEmbed()">Generate Embed Code</button>
+  <details class="optional-settings">
+    <summary>Optional Settings</summary>
+    <div class="details-content">
+      <div class="form-group">
+        <label for="custom-cover">Custom Cover Image URL</label>
+        <input type="text" id="custom-cover" placeholder="Leave empty to use YouTube thumbnail" />
+        <small>Override the default YouTube video thumbnail</small>
+      </div>
+
+      <div class="form-group">
+        <label>Play Icon Style</label>
+        <div class="icon-options">
+          <div class="icon-option selected" data-style="youtube" onclick="selectIcon(this)">
+            <svg viewBox="0 0 68 48">
+              <path class="icon-bg" d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#ff0000"/>
+              <path d="M45 24L27 14v20" fill="#fff"/>
+            </svg>
+          </div>
+          <div class="icon-option" data-style="triangle" onclick="selectIcon(this)">
+            <svg viewBox="0 0 68 68">
+              <path class="icon-fill" d="M20 12 L56 34 L20 56 Z" fill="#ff0000"/>
+            </svg>
+          </div>
+          <input type="color" id="icon-color" value="#ff0000" oninput="updateIconColors(this.value)" />
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <button onclick="generateEmbed()" style="margin-top: 1rem;">Generate Embed Code</button>
 
   <div class="output-section" id="output-section">
     <h3>Embed Code</h3>
@@ -130,8 +222,24 @@
       return null;
     }
 
+    function getPlayIcon(style, color) {
+      if (style === 'triangle') {
+        return `<svg style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:68px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));" viewBox="0 0 68 68">
+    <path d="M20 12 L56 34 L20 56 Z" fill="${color}"/>
+  </svg>`;
+      }
+      // YouTube style (default)
+      return `<svg style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:48px;" viewBox="0 0 68 48">
+    <path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="${color}"/>
+    <path d="M45 24L27 14v20" fill="#fff"/>
+  </svg>`;
+    }
+
     function generateEmbed() {
       const urlInput = document.getElementById('url').value.trim();
+      const customCover = document.getElementById('custom-cover').value.trim();
+      const iconStyle = document.querySelector('.icon-option.selected').dataset.style;
+      const iconColor = document.getElementById('icon-color').value;
       const errorEl = document.getElementById('error');
       const outputSection = document.getElementById('output-section');
       
@@ -146,12 +254,13 @@
         return;
       }
 
-      const embedCode = `<div class="yt-privacy-embed" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;cursor:pointer;" onclick="this.innerHTML='<iframe width=\\'100%\\' height=\\'100%\\' src=\\'https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1\\' title=\\'YouTube video player\\' frameborder=\\'0\\' allow=\\'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\\' referrerpolicy=\\'strict-origin-when-cross-origin\\' allowfullscreen style=\\'position:absolute;top:0;left:0;\\'></iframe>'">
-  <img src="https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg" alt="Video thumbnail" style="width:100%;height:100%;object-fit:cover;" onerror="this.src='https://i.ytimg.com/vi/${videoId}/hqdefault.jpg'">
-  <svg style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:48px;" viewBox="0 0 68 48">
-    <path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#f00"/>
-    <path d="M45 24L27 14v20" fill="#fff"/>
-  </svg>
+      const coverImage = customCover || `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
+      const fallbackAttr = customCover ? '' : ` onerror="this.src='https://i.ytimg.com/vi/${videoId}/hqdefault.jpg'"`;
+      const playIcon = getPlayIcon(iconStyle, iconColor);
+
+      const embedCode = `<div class="yt-privacy-embed" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;cursor:pointer;" onclick="this.innerHTML='<iframe width=\'100%\' height=\'100%\' src=\'https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1\' title=\'YouTube video player\' frameborder=\'0\' allow=\'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\' referrerpolicy=\'strict-origin-when-cross-origin\' allowfullscreen style=\'position:absolute;top:0;left:0;\'></iframe>'">
+  <img src="${coverImage}" alt="Video thumbnail" style="width:100%;height:100%;object-fit:cover;"${fallbackAttr}>
+  ${playIcon}
 </div>`;
 
       document.getElementById('embed-code').value = embedCode;
@@ -170,6 +279,25 @@
       setTimeout(() => {
         btn.textContent = originalText;
       }, 2000);
+    }
+
+    function selectIcon(el) {
+      const color = document.getElementById('icon-color').value;
+      document.querySelectorAll('.icon-option').forEach(opt => {
+        opt.classList.remove('selected');
+        opt.style.borderColor = '';
+      });
+      el.classList.add('selected');
+      el.style.borderColor = color;
+    }
+
+    function updateIconColors(color) {
+      document.querySelectorAll('.icon-option .icon-bg, .icon-option .icon-fill').forEach(path => {
+        path.setAttribute('fill', color);
+      });
+      document.querySelectorAll('.icon-option.selected').forEach(opt => {
+        opt.style.borderColor = color;
+      });
     }
 
     // Allow Enter key to trigger generation

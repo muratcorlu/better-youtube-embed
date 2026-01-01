@@ -25,6 +25,7 @@ This tool generates embed code that:
 - 📋 **Copy-paste ready** - Generated code is fully self-contained
 - 🎨 **Native play button** - SVG-based YouTube play icon overlay
 - 📱 **Responsive** - Maintains 16:9 aspect ratio at any width
+- 🎨 **Customizable** - Optional settings for cover image and play button style (color and shape)
 
 ## Use cases
 
