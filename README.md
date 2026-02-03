@@ -24,7 +24,9 @@ This tool generates embed code that:
 - ⚡ **Performance optimized** - No iframe loaded until user interaction
 - 📋 **Copy-paste ready** - Generated code is fully self-contained
 - 🎨 **Native play button** - SVG-based YouTube play icon overlay
-- 📱 **Responsive** - Maintains 16:9 aspect ratio at any width
+- 📱 **Responsive** - Maintains the selected aspect ratio at any width
+- 🎬 **YouTube Shorts support** - Paste Shorts URLs like `https://www.youtube.com/shorts/<id>`
+- ↕️ **Vertical mode** - Optional 9:16 aspect ratio (auto-enabled for Shorts)
 - 🎨 **Customizable** - Optional settings for cover image and play button style (color and shape)
 
 ## Use cases

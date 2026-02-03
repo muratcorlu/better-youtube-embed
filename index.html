@@ -170,6 +170,14 @@
     <summary>Optional Settings</summary>
     <div class="details-content">
       <div class="form-group">
+        <label style="display:flex;gap:0.5rem;align-items:center;">
+          <input type="checkbox" id="vertical" />
+          Vertical
+        </label>
+        <small>Switch embed to 9:16 aspect ratio (recommended for YouTube Shorts)</small>
+      </div>
+
+      <div class="form-group">
         <label for="custom-cover">Custom Cover Image URL</label>
         <input type="text" id="custom-cover" placeholder="Leave empty to use YouTube thumbnail" />
         <small>Override the default YouTube video thumbnail</small>
@@ -211,7 +219,7 @@
   <script>
     function extractVideoId(url) {
       const patterns = [
-        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/)([a-zA-Z0-9_-]{11})/,
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
         /^([a-zA-Z0-9_-]{11})$/
       ];
       
@@ -220,6 +228,10 @@
         if (match) return match[1];
       }
       return null;
+    }
+
+    function isShortsUrl(url) {
+      return /youtube\.com\/shorts\/[a-zA-Z0-9_-]{11}/.test(url);
     }
 
     function getPlayIcon(style, color) {
@@ -238,6 +250,7 @@
     function generateEmbed() {
       const urlInput = document.getElementById('url').value.trim();
       const customCover = document.getElementById('custom-cover').value.trim();
+      const vertical = document.getElementById('vertical').checked;
       const iconStyle = document.querySelector('.icon-option.selected').dataset.style;
       const iconColor = document.getElementById('icon-color').value;
       const errorEl = document.getElementById('error');
@@ -258,7 +271,9 @@
       const fallbackAttr = customCover ? '' : ` onerror="this.src='https://i.ytimg.com/vi/${videoId}/hqdefault.jpg'"`;
       const playIcon = getPlayIcon(iconStyle, iconColor);
 
-      const embedCode = `<a class="yt-privacy-embed" href="https://www.youtube.com/watch?v=${videoId}" style="display:block;position:relative;width:100%;aspect-ratio:16/9;background:#000;" onclick="event.preventDefault();this.outerHTML='<iframe width=\\'100%\\' height=\\'100%\\' src=\\'https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1\\' title=\\'YouTube video player\\' frameborder=\\'0\\' allow=\\'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\\' referrerpolicy=\\'strict-origin-when-cross-origin\\' allowfullscreen style=\\'aspect-ratio:16/9;\\'></iframe>'">
+      const aspectRatio = vertical ? '9/16' : '16/9';
+
+      const embedCode = `<a class="yt-privacy-embed" href="https://www.youtube.com/watch?v=${videoId}" style="display:block;position:relative;width:100%;aspect-ratio:${aspectRatio};background:#000;" onclick="event.preventDefault();this.outerHTML='<iframe width=\\'100%\\' height=\\'100%\\' src=\\'https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1\\' title=\\'YouTube video player\\' frameborder=\\'0\\' allow=\\'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\\' referrerpolicy=\\'strict-origin-when-cross-origin\\' allowfullscreen style=\\'aspect-ratio:${aspectRatio};\\'></iframe>'">
   <img src="${coverImage}" alt="Video thumbnail" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;"${fallbackAttr}>
   ${playIcon}
 </a>`;
@@ -303,6 +318,13 @@
     // Allow Enter key to trigger generation
     document.getElementById('url').addEventListener('keypress', function(e) {
       if (e.key === 'Enter') generateEmbed();
+    });
+
+    // Auto-toggle "Vertical" for Shorts URLs (default behavior)
+    document.getElementById('url').addEventListener('input', function(e) {
+      const url = e.target.value.trim();
+      const verticalEl = document.getElementById('vertical');
+      verticalEl.checked = isShortsUrl(url);
     });
   </script>
 </body>
